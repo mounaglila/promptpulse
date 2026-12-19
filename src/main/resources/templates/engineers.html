@@ -1,0 +1,484 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PromptPulse | Engineers</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fb;
+            color: #20243a;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 240px;
+            background: #171b35;
+            color: white;
+            padding: 30px 20px;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: bold;
+            margin-bottom: 45px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #c4c9dc;
+            text-decoration: none;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .sidebar a.active {
+            background: #6258e8;
+            color: white;
+        }
+
+        .main {
+            flex: 1;
+            padding: 40px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.04);
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            flex: 1;
+        }
+
+        .stat-card h2 {
+            font-size: 30px;
+            margin-top: 12px;
+            color: #6258e8;
+        }
+
+        button {
+            border: none;
+            padding: 11px 17px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .primary {
+            background: #6258e8;
+            color: white;
+        }
+
+        .danger {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .edit {
+            background: #e0e7ff;
+            color: #4338ca;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 16px 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            color: #777;
+            font-size: 13px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 430px;
+        }
+
+        .modal-content h2 {
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 16px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        #message {
+            margin-top: 15px;
+            color: #dc2626;
+        }
+
+        @media(max-width: 750px) {
+            .sidebar {
+                width: 160px;
+            }
+
+            .main {
+                padding: 20px;
+                overflow-x: auto;
+            }
+
+            .stats {
+                flex-direction: column;
+            }
+
+            .header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="logo">⚡ PromptPulse</div>
+
+        <a href="#" class="active">Engineers</a>
+        <a href="#">Dashboard</a>
+        <a href="#">AI Models</a>
+        <a href="#">Token Usage</a>
+        <a href="#">AI Assistant</a>
+    </aside>
+
+    <main class="main">
+
+        <div class="header">
+            <div>
+                <h1>Engineers Management</h1>
+                <p>Manage your engineering team</p>
+            </div>
+
+            <button class="primary" onclick="openModal()">
+                + Add Engineer
+            </button>
+        </div>
+
+        <div class="stats">
+            <div class="card stat-card">
+                <p>Total Engineers</p>
+                <h2 id="totalEngineers">0</h2>
+            </div>
+
+            <div class="card stat-card">
+                <p>Platform</p>
+                <h2>PromptPulse</h2>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Engineers List</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Team</th>
+                        <th>Monthly Quota</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="engineersTable">
+                    <tr>
+                        <td colspan="6">Loading engineers...</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p id="message"></p>
+        </div>
+
+    </main>
+</div>
+
+<!-- Add/Edit Engineer Modal -->
+
+<div class="modal" id="engineerModal">
+
+    <div class="modal-content">
+
+        <h2 id="modalTitle">Add Engineer</h2>
+
+        <form id="engineerForm">
+
+            <input type="hidden" id="engineerId">
+
+            <label>Name</label>
+            <input type="text" id="name" required>
+
+            <label>Email</label>
+            <input type="email" id="email" required>
+
+            <label>Team</label>
+            <input type="text" id="team">
+
+            <label>Monthly Token Quota</label>
+            <input type="number" id="quota" min="0">
+
+            <div class="form-actions">
+                <button type="button" onclick="closeModal()">
+                    Cancel
+                </button>
+
+                <button type="submit" class="primary">
+                    Save Engineer
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script>
+
+    const API = "/api/engineers";
+
+    async function loadEngineers() {
+        const table = document.getElementById("engineersTable");
+        const message = document.getElementById("message");
+
+        try {
+            const response = await fetch(API);
+
+            if (!response.ok) {
+                throw new Error("Unable to retrieve engineers.");
+            }
+
+            const engineers = await response.json();
+
+            document.getElementById("totalEngineers").textContent =
+                engineers.length;
+
+            if (engineers.length === 0) {
+                table.innerHTML =
+                    '<tr><td colspan="6">No engineers registered yet.</td></tr>';
+                return;
+            }
+
+            table.innerHTML = engineers.map(e => `
+            <tr>
+                <td>${e.id}</td>
+                <td>${escapeHtml(e.fullName)}</td>
+                <td>${escapeHtml(e.email || "-")}</td>
+                <td>${escapeHtml(e.team || "-")}</td>
+                <td>${e.monthlyTokenLimit ?? 0}</td>
+                    <td>
+                        <div class="actions">
+                            <button class="edit"
+                                onclick="editEngineer(${e.id})">
+                                Edit
+                            </button>
+
+                            <button class="danger"
+                                onclick="deleteEngineer(${e.id})">
+                                Delete
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join("");
+
+            message.textContent = "";
+
+        } catch (error) {
+            message.textContent = error.message;
+        }
+    }
+
+    function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    function openModal() {
+        document.getElementById("engineerForm").reset();
+        document.getElementById("engineerId").value = "";
+        document.getElementById("modalTitle").textContent =
+            "Add Engineer";
+
+        document.getElementById("engineerModal").style.display = "flex";
+    }
+
+    function closeModal() {
+        document.getElementById("engineerModal").style.display = "none";
+    }
+
+    async function editEngineer(id) {
+        try {
+            const response = await fetch(`${API}/${id}`);
+
+            if (!response.ok) {
+                throw new Error("Engineer not found.");
+            }
+
+            const engineer = await response.json();
+
+            document.getElementById("engineerId").value = engineer.id;
+            document.getElementById("name").value = engineer.fullName;
+            document.getElementById("email").value = engineer.email || "";
+            document.getElementById("team").value = engineer.team || "";
+            document.getElementById("quota").value =
+                engineer.monthlyTokenLimit ?? "";
+
+            document.getElementById("modalTitle").textContent =
+                "Edit Engineer";
+
+            document.getElementById("engineerModal").style.display = "flex";
+
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    document.getElementById("engineerForm").addEventListener(
+        "submit", async function(event) {
+
+            event.preventDefault();
+
+            const id = document.getElementById("engineerId").value;
+
+            const engineer = {
+            	    fullName: document.getElementById("name").value.trim(),
+            	    email: document.getElementById("email").value.trim(),
+            	    team: document.getElementById("team").value.trim(),
+            	    monthlyTokenLimit:
+            	        document.getElementById("quota").value === ""
+            	        ? null
+            	        : Number(document.getElementById("quota").value),
+            	    active: true
+            	};
+
+            try {
+                const response = await fetch(
+                    id ? `${API}/${id}` : API,
+                    {
+                        method: id ? "PUT" : "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(engineer)
+                    }
+                );
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error("Save failed: " + errorText);
+                }
+
+                closeModal();
+                await loadEngineers();
+
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+    );
+
+    async function deleteEngineer(id) {
+
+        if (!confirm("Are you sure you want to delete this engineer?")) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API}/${id}`, {
+                method: "DELETE"
+            });
+
+            if (!response.ok) {
+                throw new Error("Unable to delete engineer.");
+            }
+
+            await loadEngineers();
+
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    loadEngineers();
+
+</script>
+
+</body>
+</html>
